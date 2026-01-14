@@ -1,21 +1,30 @@
 import { Request, Response, NextFunction } from 'express';
 import express from 'express';
-import { PrismaClient } from '@prisma/client';
 import dotenv from 'dotenv';
+import cors from 'cors';
+import candidateRoutes from './routes/candidateRoutes';
+import prisma from './prisma';
 
 dotenv.config();
-const prisma = new PrismaClient();
 
 export const app = express();
-export default prisma;
-
 const port = 3010;
 
-app.get('/', (req, res) => {
+app.use(
+  cors({
+    origin: 'http://localhost:3000',
+  })
+);
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+
+app.get('/', (_req, res) => {
   res.send('Hola LTI!');
 });
 
-app.use((err: any, req: Request, res: Response, next: NextFunction) => {
+app.use('/api/candidates', candidateRoutes);
+
+app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
   console.error(err.stack);
   res.type('text/plain'); 
   res.status(500).send('Something broke!');
@@ -24,3 +33,6 @@ app.use((err: any, req: Request, res: Response, next: NextFunction) => {
 app.listen(port, () => {
   console.log(`Server is running at http://localhost:${port}`);
 });
+
+export { prisma };
+export default prisma;
